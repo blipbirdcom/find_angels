@@ -1,0 +1,55 @@
+{
+  "name": "find-angels",
+  "version": "0.1.0",
+  "description": "CLI to discover angel investors on X — scrape, filter, enrich contacts",
+  "type": "module",
+  "bin": {
+    "find-angels": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "fixtures"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "demo": "tsx src/cli.ts demo"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "angel-investors",
+    "twitter",
+    "x",
+    "scraper",
+    "cli",
+    "startup"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "apify-client": "^2.12.0",
+    "better-sqlite3": "^11.8.1",
+    "cheerio": "^1.0.0",
+    "citty": "^0.1.6",
+    "consola": "^3.4.0",
+    "dotenv": "^16.4.7",
+    "p-limit": "^6.2.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.13.10",
+    "tsup": "^8.4.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
