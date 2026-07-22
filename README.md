@@ -1,88 +1,121 @@
-# xradar
+# find-angels
 
-Angel investor discovery agent — scrapes X/Twitter for active investors, filters them, and extracts contact info.
+CLI to discover **angel investors on X** — scrape signals, filter noise, enrich emails.
 
-## How it works
+```bash
+npx find-angels demo
+```
 
-1. `apify_scraper.py` — queries X via Apify and saves raw results to a CSV
-2. `main.py` — loads a JSON dataset, filters legit investors, extracts emails from bios and websites, saves to a local db and json file.
+No API keys required for the demo. Uses a bundled fixture, runs the filter pipeline, and prints a table.
+
+## Why
+
+Founders waste hours hunting angels who actually write checks. `find-angels` turns public X search signals into a curated contact list:
+
+1. **Scrape** investor chatter via Apify, twitterapi.io, or your own JSON export
+2. **Filter** bots, crypto spam, and low-signal accounts
+3. **Enrich** emails from bios + personal websites
+4. **Store** results in local SQLite / JSON / CSV
+
+## Install
+
+```bash
+# from source
+git clone https://github.com/<you>/find_angels.git
+cd find_angels
+npm install
+npm run build
+
+# run
+node dist/cli.js --help
+# or during development
+npm run dev -- demo
+```
+
+Requires **Node 22+**.
+
+## Quick start
+
+### Offline demo (no keys)
+
+```bash
+npm run demo
+# → output/demo-curated.json + investors.db
+node dist/cli.js list
+```
+
+### Full pipeline with a JSON export
+
+```bash
+node dist/cli.js run --provider json --file ./fixtures/sample-signals.json --skip-sites
+```
+
+### Live scrape (needs a key)
+
+```bash
+cp .env.example .env
+# set TWITTERAPI_IO_KEY or APIFY_TOKEN
+
+node dist/cli.js run --provider twitterapi --max 100
+# or
+node dist/cli.js run --provider apify --max 200
+```
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `scrape` | Pull raw signals from a provider |
+| `enrich` | Filter + email-enrich an existing JSON file |
+| `run` | scrape → filter → enrich → SQLite |
+| `list` | Print investors from the DB |
+| `export` | Write DB to JSON or CSV |
+| `demo` | Zero-key offline walkthrough |
+
+```bash
+find-angels scrape  --provider twitterapi --max 200 --out raw.json
+find-angels enrich  --in raw.json --out curated.json
+find-angels run     --provider apify --max 500
+find-angels run     --provider json --file ./data.json
+find-angels list
+find-angels export  --format csv --out angels.csv
+find-angels demo
+```
+
+## Providers
+
+| Provider | Env var | Notes |
+|---|---|---|
+| `json` | — | Bring your own export / fixture |
+| `twitterapi` | `TWITTERAPI_IO_KEY` | [twitterapi.io](https://twitterapi.io) advanced search |
+| `apify` | `APIFY_TOKEN` | Actor via `FIND_ANGELS_APIFY_ACTOR` (default `altimis/scweet`) |
+
+Default search query:
+
+```
+("angel investor" OR "seed round") ("check size" OR "pitch deck" OR "DM me") -crypto -nft -web3
+```
+
+Override with `--query '…'`.
+
+## Config
+
+See [`.env.example`](.env.example). Useful knobs:
+
+- `FIND_ANGELS_DB` — SQLite path (default `./investors.db`)
+- `FIND_ANGELS_MIN_FOLLOWERS` / `MAX_FOLLOWING` / `MIN_STATUSES`
+- `FIND_ANGELS_EMAIL_CONCURRENCY`
+
+## Ethics / ToS
+
+- Use public data only and respect provider rate limits and terms.
+- Do not spam people. This tool finds contacts; **you** are responsible for outreach.
+- Prefer opt-in channels when possible.
 
 ## Stack
 
-- `apify-client` — X/Twitter scraping via Apify actor
-- `httpx` + `beautifulsoup4` — website scraping for email extraction
-- `sqlite3` — local persistence
-- `rich` — terminal UI
-- `uv` — package manager
+TypeScript · citty · cheerio · better-sqlite3 · zod · vitest · Apify / twitterapi.io
 
-## Setup
+## License
 
-**1. Clone and enter the project**
-
-```bash
-git clone <repo-url>
-cd xradar
-```
-
-**2. Install dependencies**
-
-```bash
-uv sync
-```
-
-**3. Configure your Apify token**
-
-Create `src/.env`:
-
-```
-APIFY_TOKEN=your_apify_api_token_here
-```
-
-Get your token at [apify.com](https://apify.com) → Settings → Integrations.
-
-## Running
-
-### Step 1 — Scrape X for investors
-
-This hits the Apify actor and saves results to json file. Get those results from Apify Dashboard.
-
-```bash
-uv run src/apify_scraper.py
-```
-
-
-### Step 2 — Run the filtering pipeline
-
-Loads a JSON dataset (default: `dataset.json`), filters investors, scrapes websites for emails, and saves to DB + JSON.
-
-```bash
-uv run -m src.main
-```
-
-You'll get an interactive menu:
-
-```
-1. Run pipeline on default dataset     # uses dataset.json
-2. Run pipeline on custom dataset path # provide your own JSON path
-3. View all processed investors from database
-4. Exit
-```
-
-## Project Structure
-
-```
-xradar/
-├── src/
-│   ├── main.py           # CLI entrypoint + pipeline orchestration
-│   ├── apify_scraper.py  # Apify-based X scraper
-│   ├── scraper.py        # dataset loader + website email scraper
-│   ├── filters.py        # bio/text filtering logic
-│   ├── storage.py        # SQLite + JSON persistence
-│   ├── config.py         # constants, keywords, thresholds
-│   └── .env              # API keys (never commit this)
-├── dataset.json          # raw input data
-├── curated_investors.json
-├── investors.db          # SQLite output
-└── pyproject.toml
-```
-
+MIT
