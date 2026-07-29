@@ -116,6 +116,10 @@ See [`.env.example`](.env.example). Useful knobs:
 
 TypeScript · citty · cheerio · better-sqlite3 · zod · vitest · Apify / twitterapi.io
 
+## Development history
+
+The TypeScript rewrite replaced the original Python prototype with a pluggable provider CLI.
+
 ## License
 
 MIT
