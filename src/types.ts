@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ProviderNameSchema = z.enum(["apify", "twitterapi", "json"]);
+export const ProviderNameSchema = z.enum(["apify", "twitterapi", "blipbird", "json"]);
 export type ProviderName = z.infer<typeof ProviderNameSchema>;
 
 export const RawSignalSchema = z.object({

@@ -8,6 +8,7 @@ export const DEFAULT_SEARCH_QUERY =
 
 export const config = {
   apifyToken: process.env.APIFY_TOKEN ?? "",
+  blipbirdApiKey: process.env.BLIPBIRD_API_KEY?.trim() ?? "",
   twitterApiKey: process.env.TWITTERAPI_IO_KEY ?? "",
   dbPath: resolve(process.env.FIND_ANGELS_DB ?? "./investors.db"),
   apifyActor: process.env.FIND_ANGELS_APIFY_ACTOR ?? "altimis/scweet",

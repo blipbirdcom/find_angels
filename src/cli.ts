@@ -37,7 +37,7 @@ const main = defineCommand({
       args: {
         provider: {
           type: "string",
-          description: "apify | twitterapi | json",
+          description: "apify | blipbird | twitterapi | json",
           required: true,
         },
         query: {
@@ -111,7 +111,7 @@ const main = defineCommand({
       args: {
         provider: {
           type: "string",
-          description: "apify | twitterapi | json",
+          description: "apify | blipbird | twitterapi | json",
           required: true,
         },
         query: {
